@@ -14,8 +14,8 @@ pnpm-debug.log*
 
 
 # environment variables
-.env
-.env.production
+.env*
+!.env.example
 
 # macOS-specific files
 .DS_Store
@@ -24,3 +24,14 @@ pnpm-debug.log*
 .idea/
 .seo-research/
 .scratch/
+
+# JSON ignoreras som standard (API-nycklar, exporter).
+# Undantag: konfiguration och filer som webbplatsen behöver.
+*.json
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vercel.json
+!/.vscode/*.json
+!/src/**/*.json
+!/public/**/*.json
