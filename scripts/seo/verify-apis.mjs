@@ -124,7 +124,7 @@ async function checkDataForSeo() {
   );
 }
 
-async function checkPageSpeed(strategy) {
+async function checkPageSpeed(strategy, retries = 1) {
   const url = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
   url.searchParams.set('url', PAGE_URL);
   url.searchParams.set('strategy', strategy);
@@ -135,6 +135,10 @@ async function checkPageSpeed(strategy) {
   try {
     data = await requestJson(url);
   } catch (error) {
+    // Lighthouse misslyckas ibland tillfälligt med att ladda sidan.
+    if (retries > 0 && (/Lighthouse returned error/.test(error.message) || error.httpStatus >= 500)) {
+      return checkPageSpeed(strategy, retries - 1);
+    }
     // Utan nyckel delar alla på en gemensam kvot, som oftast är slut.
     if (!GOOGLE_API_KEY) return missing(`GOOGLE_API_KEY saknas i .env (försök utan nyckel: ${error.message.slice(0, 60)})`);
     throw error;
